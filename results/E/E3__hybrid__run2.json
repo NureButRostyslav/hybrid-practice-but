@@ -1,0 +1,80 @@
+{
+ "problem": "E3",
+ "pipeline": "hybrid",
+ "run": 2,
+ "model": "qwen2.5:3b",
+ "timestamp": "2026-12-23T15:34:00",
+ "answer": {
+  "status": "unique",
+  "solution": {
+   "Klara": 5,
+   "Leonid": 1,
+   "Myroslava": 4,
+   "Nazar": 2,
+   "Oksen": 3
+  },
+  "objective": null
+ },
+ "trace": {
+  "attempts": [
+   {
+    "ir": {
+     "variables": {
+      "Klara": [
+       1,
+       5
+      ],
+      "Leonid": [
+       1,
+       5
+      ],
+      "Myroslava": [
+       1,
+       5
+      ],
+      "Nazar": [
+       1,
+       5
+      ],
+      "Oksen": [
+       1,
+       5
+      ]
+     },
+     "all_different": [
+      [
+       "Klara",
+       "Leonid",
+       "Myroslava",
+       "Nazar",
+       "Oksen"
+      ]
+     ],
+     "constraints": [
+      "Leonid + 1 == Nazar",
+      "Klara > Myroslava",
+      "Oksen == 3",
+      "Nazar != 5",
+      "Myroslava != 1"
+     ]
+    },
+    "errors": []
+   }
+  ],
+  "solver": {
+   "status": "unique",
+   "n_solutions": 1,
+   "objective": null,
+   "first_solution": {
+    "Klara": 5,
+    "Leonid": 1,
+    "Myroslava": 4,
+    "Nazar": 2,
+    "Oksen": 3
+   }
+  }
+ },
+ "error": null,
+ "seconds": 5.6,
+ "llm_calls": 2
+}

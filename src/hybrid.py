@@ -13,7 +13,7 @@ Suggested order of work:
 See docs/ir.md for the IR format.
 """
 import json
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 from pydantic import BaseModel, Field
 
@@ -26,11 +26,15 @@ class HybridError(Exception):
     """The hybrid pipeline could not produce an answer (recorded by run.py as an error, not as status "none")."""
 
 
+class ValuesDomain(BaseModel):
+    values: list[int]
+
+
 class IRModel(BaseModel):
     """JSON schema the formalizer must follow. Keep it in sync with docs/ir.md."""
-    variables: dict[str, Any]
+    variables: dict[str, Union[list[int], ValuesDomain]]
     all_different: list[list[str]] = Field(default_factory=list)
-    constraints: list[str] = Field(default_factory=list)
+    constraints: list[str] = Field(default_factory=list, max_length=40)
     objective: Optional[dict[str, str]] = None
 
 
@@ -58,6 +62,44 @@ FORMALIZER_PROMPT = """Translate the puzzle below into the IR format. Do not sol
 
 {ir_spec}
 
+Rules for variables:
+1. Create one integer variable for each object, person and attribute value (name, city, item, task, ...). Its value is the position, day or amount assigned to it.
+2. Number ordered positions and days from 1: first = 1, second = 2; Monday = 1, Tuesday = 2, Wednesday = 3, Thursday = 4, Friday = 5. Days and positions are numbers, never variables.
+3. If the values form a range, use [lo, hi]. If the puzzle lists the exact allowed values, such as 2, 5 and 9, use {{"values": [2, 5, 9]}} for every variable.
+4. If values must differ, put the variables into an all_different group. Make a separate group for each category: names in one group, items in another. Never mix categories in one group.
+
+Rules for constraints:
+5. Write every numbered condition exactly once. Do not skip, repeat or invent conditions.
+6. Each constraint is one expression with declared variable names and integers. Never use lists, quotes or words inside an expression.
+
+How to translate phrases:
+- "X is in position 3"  ->  X == 3
+- "X is not in position 3"  ->  X != 3
+- "the person X has Y", "the person with X has Y"  ->  X == Y
+- "X is immediately before / directly in front of / immediately left of Y"  ->  X + 1 == Y
+- "X is somewhere before / left of Y"  ->  X < Y
+- "X is somewhere after / behind Y"  ->  X > Y
+- "X is next to Y", "consecutive"  ->  abs(X - Y) == 1
+- "X is older / heavier / more than Y"  ->  X > Y
+- "X is twice as much as Y"  ->  X == 2 * Y
+- "X is as much as Y and Z together"  ->  X == Y + Z
+- "X is the largest / heaviest of X, Y, Z"  ->  X > Y and X > Z   (compare with the others, do not guess a number)
+- "X is not the largest", allowed values 2, 5, 9  ->  X != 9
+
+Example puzzle:
+Three friends, Max, Lina and Igor, live on floors 1 to 3, one per floor. Each has a different pet: a cat, a dog or a parrot.
+1. Max has the dog.
+2. The person with the cat lives immediately below the person with the parrot.
+3. Lina does not live on floor 1.
+4. The person with the cat lives on floor 1.
+
+Example IR:
+{{"variables": {{"Max": [1, 3], "Lina": [1, 3], "Igor": [1, 3], "cat": [1, 3], "dog": [1, 3], "parrot": [1, 3]}},
+ "all_different": [["Max", "Lina", "Igor"], ["cat", "dog", "parrot"]],
+ "constraints": ["Max == dog", "cat + 1 == parrot", "Lina != 1", "cat == 1"]}}
+
+Now translate this puzzle.
+
 Puzzle:
 {text}
 {feedback}"""
@@ -68,7 +110,11 @@ def formalize(problem: dict, feedback: Optional[str] = None) -> dict:
     fb = f"\nYour previous encoding was rejected:\n{feedback}\nFix these problems.\n" if feedback else ""
     prompt = FORMALIZER_PROMPT.format(ir_spec=IR_SPEC, text=problem["text"], feedback=fb)
     parsed, raw = llm.ask_json(prompt, IRModel, system=SYSTEM)
-    return parsed.model_dump(exclude_none=True)
+    ir = parsed.model_dump(exclude_none=True)
+    for name, dom in ir["variables"].items():
+        if isinstance(dom, list) and len(dom) > 2:
+            ir["variables"][name] = {"values": dom}
+    return ir
 
 
 def validate_ir(ir: dict) -> list:
@@ -81,7 +127,41 @@ def validate_ir(ir: dict) -> list:
     Hint: ir_solver.build(ir) raises ValueError with a readable message for unknown variables and
     unsupported syntax - you can call it inside try/except and turn the exception into an error message.
     """
-    return []
+    errors = []
+    variables = ir.get("variables", {})
+    if not variables:
+        return ["no variables declared"]
+
+    # 1. Domains
+    for name, dom in variables.items():
+        if not name.isidentifier():
+            errors.append(f"bad variable name '{name}': use letters, digits and underscores, no spaces")
+        values = dom.get("values") if isinstance(dom, dict) else dom
+        if not isinstance(values, list) or not values or not all(isinstance(v, int) for v in values):
+            errors.append(f"domain of '{name}' must contain only integers")
+        elif isinstance(dom, list) and len(dom) != 2:
+            errors.append(f"domain of '{name}' is {dom}: a range needs exactly two numbers [lo, hi]; "
+                          f'for listed values write {{"values": {dom}}}')
+        elif isinstance(dom, list) and dom[0] > dom[1]:
+            errors.append(f"domain of '{name}' is {dom}: lo is greater than hi")
+
+    # 2. Names in all_different
+    for group in ir.get("all_different", []):
+        for name in group:
+            if name not in variables:
+                errors.append(f"unknown variable in all_different: {name}")
+
+    # 3. Expressions: check them one by one, with dummy domains
+    expressions = list(ir.get("constraints", []))
+    expressions += list((ir.get("objective") or {}).values())
+    dummy = {name: [0, 1] for name in variables}
+    for expr in expressions:
+        try:
+            ir_solver.build({"variables": dummy, "constraints": [expr]})
+        except (ValueError, SyntaxError) as e:
+            errors.append(f"bad expression '{expr}': {e}")
+
+    return errors
 
 
 def run_solver(ir: dict) -> dict:
@@ -90,7 +170,7 @@ def run_solver(ir: dict) -> dict:
     TODO(team): with limit=1 the solver stops after the first solution, so it reports "unique" even when
     several solutions exist. Think about what limit you need to tell "unique" from "multiple".
     """
-    return ir_solver.solve(ir, limit=1)
+    return ir_solver.solve(ir, limit=2)
 
 
 PRESENT_PROMPT = """A puzzle has been solved by a constraint solver. Rewrite the solver's result in the required
@@ -136,7 +216,13 @@ def solve(problem: dict) -> dict:
     # TODO(team): if `errors` is not empty, make ONE more attempt:
     #   ir = formalize(problem, feedback="\n".join(errors)); errors = validate_ir(ir); record it in trace.
     if errors:
-        raise HybridError("invalid IR: " + "; ".join(errors))
+        feedback = "\n".join(errors) + "\nYour previous encoding was:\n" + json.dumps(ir, ensure_ascii=False)
+        ir = formalize(problem, feedback=feedback)
+        errors = validate_ir(ir)
+        trace["attempts"].append({"ir": ir, "errors": errors})
+    if errors:
+        raise HybridError("invalid IR after retry: " + "; ".join(errors)
+                          + " | attempts: " + json.dumps(trace["attempts"], ensure_ascii=False))
 
     try:
         result = run_solver(ir)

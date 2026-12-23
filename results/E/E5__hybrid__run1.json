@@ -1,0 +1,73 @@
+{
+ "problem": "E5",
+ "pipeline": "hybrid",
+ "run": 1,
+ "model": "qwen2.5:3b",
+ "timestamp": "2026-12-23T15:35:07",
+ "answer": {
+  "status": "unique",
+  "solution": {
+   "Oleh": 7,
+   "Polina": 10,
+   "Serhii": 4
+  },
+  "objective": null
+ },
+ "trace": {
+  "attempts": [
+   {
+    "ir": {
+     "variables": {
+      "Oleh": {
+       "values": [
+        4,
+        7,
+        10
+       ]
+      },
+      "Polina": {
+       "values": [
+        4,
+        7,
+        10
+       ]
+      },
+      "Serhii": {
+       "values": [
+        4,
+        7,
+        10
+       ]
+      }
+     },
+     "all_different": [
+      [
+       "Oleh",
+       "Polina",
+       "Serhii"
+      ]
+     ],
+     "constraints": [
+      "Polina > Oleh",
+      "Serhii != 10",
+      "Oleh != 4"
+     ]
+    },
+    "errors": []
+   }
+  ],
+  "solver": {
+   "status": "unique",
+   "n_solutions": 1,
+   "objective": null,
+   "first_solution": {
+    "Oleh": 7,
+    "Polina": 10,
+    "Serhii": 4
+   }
+  }
+ },
+ "error": null,
+ "seconds": 5.4,
+ "llm_calls": 2
+}
