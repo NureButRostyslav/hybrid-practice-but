@@ -3,99 +3,11 @@
  "pipeline": "hybrid",
  "run": 2,
  "model": "qwen2.5:3b",
- "timestamp": "2026-12-23T15:30:56",
- "answer": {
-  "status": "none",
-  "solution": {},
-  "objective": null
- },
- "trace": {
-  "attempts": [
-   {
-    "ir": {
-     "variables": {
-      "A": [
-       1,
-       10
-      ],
-      "B": [
-       1,
-       10
-      ],
-      "C": [
-       1,
-       10
-      ],
-      "D": [
-       1,
-       10
-      ]
-     },
-     "all_different": [
-      [
-       "A",
-       "B",
-       "C",
-       "D"
-      ]
-     ],
-     "constraints": [
-      "A == 2 * B",
-      "C == A + B",
-      "D == max(A, B, C, D)",
-      "A + B + C + D == 24"
-     ]
-    },
-    "errors": [
-     "bad expression 'D == max(A, B, C, D)': only abs() is allowed"
-    ]
-   },
-   {
-    "ir": {
-     "variables": {
-      "A": [
-       1,
-       10
-      ],
-      "B": [
-       1,
-       10
-      ],
-      "C": [
-       1,
-       10
-      ],
-      "D": [
-       1,
-       10
-      ]
-     },
-     "all_different": [
-      [
-       "A",
-       "B",
-       "C",
-       "D"
-      ]
-     ],
-     "constraints": [
-      "A == 2 * B",
-      "C == A + B",
-      "D == A + B + C",
-      "A + B + C + D == 24"
-     ]
-    },
-    "errors": []
-   }
-  ],
-  "solver": {
-   "status": "none",
-   "n_solutions": 0,
-   "objective": null,
-   "first_solution": null
-  }
- },
- "error": null,
- "seconds": 5.5,
+ "timestamp": "2026-12-23T15:47:05",
+ "answer": null,
+ "trace": null,
+ "error": "HybridError: invalid IR after retry: bad expression 'D == max(A, B, C, D)': only abs() is allowed | attempts: [{\"ir\": {\"variables\": {\"A\": [1, 10], \"B\": [1, 10], \"C\": [1, 10], \"D\": [1, 10]}, \"all_different\": [[\"A\", \"B\", \"C\", \"D\"]], \"constraints\": [\"A == 2 * B\", \"C == A + B\", \"D == max(A, B, C, D)\", \"A + B + C + D == 24\"]}, \"errors\": [\"bad expression 'D == max(A, B, C, D)': only abs() is allowed\"]}, {\"ir\": {\"variables\": {\"A\": [1, 10], \"B\": [1, 10], \"C\": [1, 10], \"D\": [1, 10]}, \"all_different\": [[\"A\", \"B\", \"C\", \"D\"]], \"constraints\": [\"A == 2 * B\", \"C == A + B\", \"D == max(A, B, C, D)\", \"A + B + C + D == 24\"]}, \"errors\": [\"bad expression 'D == max(A, B, C, D)': only abs() is allowed\"]}]",
+ "traceback": "Traceback (most recent call last):\n  File \"D:\\Projects\\hybrid-system\\hybrid-practice\\src\\run.py\", line 41, in run_one\n    out = PIPELINES[name].solve(problem)\n  File \"D:\\Projects\\hybrid-system\\hybrid-practice\\src\\hybrid.py\", line 240, in solve\n    raise HybridError(\"invalid IR after retry: \" + \"; \".join(errors)\n                      + \" | attempts: \" + json.dumps(trace[\"attempts\"], ensure_ascii=False))\nhybrid.HybridError: invalid IR after retry: bad expression 'D == max(A, B, C, D)': only abs() is allowed | attempts: [{\"ir\": {\"variables\": {\"A\": [1, 10], \"B\": [1, 10], \"C\": [1, 10], \"D\": [1, 10]}, \"all_different\": [[\"A\", \"B\", \"C\", \"D\"]], \"constraints\": [\"A == 2 * B\", \"C == A + B\", \"D == max(A, B, C, D)\", \"A + B + C + D == 24\"]}, \"errors\": [\"bad expression 'D == max(A, B, C, D)': only abs() is allowed\"]}, {\"ir\": {\"variables\": {\"A\": [1, 10], \"B\": [1, 10], \"C\": [1, 10], \"D\": [1, 10]}, \"all_different\": [[\"A\", \"B\", \"C\", \"D\"]], \"constraints\": [\"A == 2 * B\", \"C == A + B\", \"D == max(A, B, C, D)\", \"A + B + C + D == 24\"]}, \"errors\": [\"bad expression 'D == max(A, B, C, D)': only abs() is allowed\"]}]\n",
+ "seconds": 5.7,
  "llm_calls": 2
 }

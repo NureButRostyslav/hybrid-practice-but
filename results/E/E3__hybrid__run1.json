@@ -3,14 +3,14 @@
  "pipeline": "hybrid",
  "run": 1,
  "model": "qwen2.5:3b",
- "timestamp": "2026-12-23T15:33:53",
+ "timestamp": "2026-12-23T15:49:44",
  "answer": {
   "status": "unique",
   "solution": {
    "Klara": 5,
-   "Leonid": 2,
+   "Leonid": 1,
    "Myroslava": 4,
-   "Nazar": 1,
+   "Nazar": 2,
    "Oksen": 3
   },
   "objective": null
@@ -51,11 +51,11 @@
       ]
      ],
      "constraints": [
-      "Leonid == Nazar + 1",
-      "Klara >= Myroslava",
+      "Leonid + 1 == Nazar",
+      "Klara > Myroslava",
       "Oksen == 3",
-      "Myroslava != 1",
-      "Nazar != 5"
+      "Nazar != 5",
+      "Myroslava != 1"
      ]
     },
     "errors": []
@@ -67,14 +67,14 @@
    "objective": null,
    "first_solution": {
     "Klara": 5,
-    "Leonid": 2,
+    "Leonid": 1,
     "Myroslava": 4,
-    "Nazar": 1,
+    "Nazar": 2,
     "Oksen": 3
    }
   }
  },
  "error": null,
- "seconds": 7.1,
- "llm_calls": 2
+ "seconds": 3.6,
+ "llm_calls": 1
 }

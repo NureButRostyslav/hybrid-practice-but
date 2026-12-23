@@ -3,7 +3,7 @@
  "pipeline": "hybrid",
  "run": 2,
  "model": "qwen2.5:3b",
- "timestamp": "2026-12-23T15:35:12",
+ "timestamp": "2026-12-23T15:50:35",
  "answer": {
   "status": "unique",
   "solution": {
@@ -68,6 +68,6 @@
   }
  },
  "error": null,
- "seconds": 3.6,
- "llm_calls": 2
+ "seconds": 2.0,
+ "llm_calls": 1
 }

@@ -13,6 +13,7 @@ Suggested order of work:
 See docs/ir.md for the IR format.
 """
 import json
+import re
 from typing import Any, Optional, Union
 
 from pydantic import BaseModel, Field
@@ -187,6 +188,18 @@ Solver assignment (variable -> value):
 
 {answer_format}"""
 
+def present_directly(problem: dict, assignment: dict) -> Optional[dict]:
+    """Build the solution without the model when the format is "name -> integer". Return None if it is not."""
+    match = re.search(r'maps each of (.+?) to [^"]*\(integer', problem["answer_format"])
+    if not match:
+        return None
+    solution = {}
+    for name in re.findall(r'"([^"]+)"', match.group(1)):
+        variable = name.replace(" ", "_")
+        if variable not in assignment:
+            return None
+        solution[name] = assignment[variable]
+    return solution
 
 def present(problem: dict, ir: dict, result: dict) -> dict:
     """Turn the solver result into the required answer format.
@@ -198,6 +211,9 @@ def present(problem: dict, ir: dict, result: dict) -> dict:
     status = result["status"]
     if status == "none":
         return Answer(status="none").model_dump()
+    solution = present_directly(problem, result["solutions"][0])
+    if solution is not None:
+        return Answer(status=status, solution=solution, objective=result.get("objective")).model_dump()
     prompt = PRESENT_PROMPT.format(text=problem["text"], ir=json.dumps(ir, ensure_ascii=False),
                                    assignment=json.dumps(result["solutions"][0], ensure_ascii=False),
                                    answer_format=problem["answer_format"])

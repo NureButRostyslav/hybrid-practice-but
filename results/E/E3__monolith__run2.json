@@ -3,22 +3,22 @@
  "pipeline": "monolith",
  "run": 2,
  "model": "qwen2.5:3b",
- "timestamp": "2026-12-23T15:33:47",
+ "timestamp": "2026-12-23T15:49:37",
  "answer": {
   "status": "unique",
   "solution": {
-   "Klara": 5,
+   "Klara": 4,
    "Leonid": 1,
-   "Myroslava": 4,
+   "Myroslava": 5,
    "Nazar": 2,
    "Oksen": 3
   },
   "objective": null
  },
  "trace": {
-  "reasoning": "Given the conditions, let's analyze the queue step by step. First, we know Oksen is in position 3. Next, Leonid is in front of Nazar, so Leonid must be in position 1 and Nazar in position 2. Myroslava is not at the front, so she must be in position 2 or later. Since Nazar is not at the back, Myroslava cannot be in position 5. Also, Klara is behind Myroslava, so Myroslava cannot be in position 4 or 5. Therefore, Myroslava must be in position 4. This leaves Klara in position 5. The only position left is position 2 for Leonid and position 1 for Oksen. The solution is Klara in position 5, Leonid in position 1, Myroslava in position 4, Nazar in position 2, and Oksen in position 3. This satisfies all conditions."
+  "reasoning": "Given the conditions, let's analyze the queue step by step. First, we know Oksen is in position 3. Next, Leonid is directly in front of Nazar, so if Leonid is in position 1, Nazar must be in position 2. Myroslava is not at the front, so she must be in position 2 or later. Since Nazar is not at the back, he cannot be in position 5. Myroslava is not at the front, so she must be in position 3 or later. Given Leonid is in position 1, Myroslava must be in position 4 or 5. If Myroslava is in position 4, then Klara must be in position 5 (since Klara is behind Myroslava). This leaves Klara in position 5, which contradicts the condition that Klara is behind Myroslava. Therefore, Myroslava must be in position 5, and Klara must be in position 4. This leaves position 2 for Nazar and position 1 for Leonid. Finally, this leaves position 2 for Myroslava, position 3 for Oksen, and position 4 for Klara, and position 5 for Nazar. The order is Leonid, Oksen, Nazar, Klara, Myroslava. This satisfies all conditions."
  },
  "error": null,
- "seconds": 5.7,
+ "seconds": 7.1,
  "llm_calls": 1
 }

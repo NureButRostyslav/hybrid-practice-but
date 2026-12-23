@@ -3,7 +3,7 @@
  "pipeline": "hybrid",
  "run": 2,
  "model": "qwen2.5:3b",
- "timestamp": "2026-12-23T15:34:35",
+ "timestamp": "2026-12-23T15:50:12",
  "answer": {
   "status": "none",
   "solution": {},
@@ -30,35 +30,79 @@
        1,
        5
       ],
-      "Nuts": [
+      "Weds": [
        1,
        5
       ],
-      "Apples": [
+      "Monday": [
        1,
        5
       ],
-      "Cheese": [
+      "Tuesday": [
        1,
        5
       ],
-      "Pastries": [
+      "Wednesday": [
        1,
        5
       ],
-      "Cookies": [
+      "Thursday": [
        1,
        5
       ],
-      "Mail": [
+      "Friday": [
        1,
        5
       ],
-      "Plants": [
+      "nuts": [
        1,
        5
       ],
-      "Printer": [
+      "cookies": [
+       1,
+       5
+      ],
+      "cheese": [
+       1,
+       5
+      ],
+      "apples": [
+       1,
+       5
+      ],
+      "pastries": [
+       1,
+       5
+      ],
+      "mail": [
+       1,
+       5
+      ],
+      "printer": [
+       1,
+       5
+      ],
+      "plants": [
+       1,
+       5
+      ],
+      "nuts_day": [
+       1,
+       5
+      ],
+      "cookies_day": [
+       1,
+       5
+      ],
+      "mail_day": [
+       1,
+       5
+      ],
+      "printer_day": [
+       1,
+       5
+      ],
+      "plants_day": [
        1,
        5
       ]
@@ -69,140 +113,44 @@
        "Danylo",
        "Hlafira",
        "Vlas",
-       "Nuts",
-       "Apples",
-       "Cheese",
-       "Pastries",
-       "Cookies",
-       "Mail",
-       "Plants",
-       "Printer"
-      ]
-     ],
-     "constraints": [
-      "Arsen == Thursday",
-      "Vlas == Wednesday",
-      "Vlas == Wednesday",
-      "Hlafira + 1 == Nuts",
-      "Nuts + 1 == Plants",
-      "Apples < Nuts",
-      "Mail + 1 == Backup",
-      "Backup + 1 == Mail",
-      "Printer + 1 == Plants"
-     ],
-     "objective": {
-      "maximize": "Nuts + Apples + Cheese + Pastries + Cookies + Mail + Plants + Printer + Backup + Nuts"
-     }
-    },
-    "errors": [
-     "bad expression 'Arsen == Thursday': unknown variable: Thursday",
-     "bad expression 'Vlas == Wednesday': unknown variable: Wednesday",
-     "bad expression 'Vlas == Wednesday': unknown variable: Wednesday",
-     "bad expression 'Mail + 1 == Backup': unknown variable: Backup",
-     "bad expression 'Backup + 1 == Mail': unknown variable: Backup",
-     "bad expression 'Nuts + Apples + Cheese + Pastries + Cookies + Mail + Plants + Printer + Backup + Nuts': unknown variable: Backup"
-    ]
-   },
-   {
-    "ir": {
-     "variables": {
-      "Arsen": [
-       1,
-       5
+       "Weds",
+       "Monday",
+       "Tuesday",
+       "Wednesday",
+       "Thursday",
+       "Friday"
       ],
-      "Danylo": [
-       1,
-       5
-      ],
-      "Hlafira": [
-       1,
-       5
-      ],
-      "Vlas": [
-       1,
-       5
-      ],
-      "Nuts": [
-       1,
-       5
-      ],
-      "Apples": [
-       1,
-       5
-      ],
-      "Cheese": [
-       1,
-       5
-      ],
-      "Pastries": [
-       1,
-       5
-      ],
-      "Cookies": [
-       1,
-       5
-      ],
-      "Mail": [
-       1,
-       5
-      ],
-      "Plants": [
-       1,
-       5
-      ],
-      "Printer": [
-       1,
-       5
-      ],
-      "Backup": [
-       1,
-       5
-      ]
-     },
-     "all_different": [
       [
-       "Arsen",
-       "Danylo",
-       "Hlafira",
-       "Vlas",
-       "Nuts",
-       "Apples",
-       "Cheese",
-       "Pastries",
-       "Cookies",
-       "Mail",
-       "Plants",
-       "Printer",
-       "Backup"
+       "nuts",
+       "cookies",
+       "cheese",
+       "apples",
+       "pastries",
+       "mail",
+       "printer",
+       "plants"
+      ],
+      [
+       "Monday",
+       "Tuesday",
+       "Wednesday",
+       "Thursday",
+       "Friday"
       ]
      ],
      "constraints": [
-      "Nuts == 3",
-      "Vlas == 3",
-      "Vlas + 1 == Nuts",
-      "Hlafira + 1 == Nuts",
-      "Nuts + 1 == Plants",
-      "Apples < Nuts",
-      "Mail + 1 == Backup",
-      "Backup + 1 == Mail",
-      "Printer + 1 == Plants",
+      "nuts_day == 3",
       "Arsen == 4",
       "Vlas == 3",
-      "Vlas + 1 == Nuts",
-      "Nuts + 1 == Plants",
-      "Apples < Nuts",
-      "Mail + 1 == Backup",
-      "Backup + 1 == Mail",
-      "Printer + 1 == Plants",
-      "Arsen == 4",
       "Vlas == 3",
-      "Vlas + 1 == Nuts",
-      "Nuts + 1 == Plants",
-      "Apples < Nuts",
-      "Mail + 1 == Backup",
-      "Backup + 1 == Mail",
-      "Printer + 1 == Plants"
-     ]
+      "Hlafira + 1 == Weds",
+      "apples < cheese",
+      "pastries == mail",
+      "nuts_day == cookies_day - 1",
+      "mail_day == printer_day - 1",
+      "printer_day == plants_day - 1"
+     ],
+     "objective": {}
     },
     "errors": []
    }
@@ -215,6 +163,6 @@
   }
  },
  "error": null,
- "seconds": 18.8,
- "llm_calls": 2
+ "seconds": 9.0,
+ "llm_calls": 1
 }
